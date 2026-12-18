@@ -1,0 +1,156 @@
+/* =========================================================
+   theme.css — the only hand-written CSS left.
+   Everything here is either a CSS variable (colours, fonts),
+   or a rule that Tailwind can't express cleanly
+   (mask reveals, paper grain, the custom cursor).
+   Everything else is Tailwind classes inside the components.
+   ========================================================= */
+
+/* ---------- 1. colour + font variables ---------- */
+:root {
+  --paper: #f7f2ea;
+  --paper-2: #f1e9dd;
+  --ink: #15120e;
+  --ink-72: rgba(21, 18, 14, 0.72);
+  --ink-50: rgba(21, 18, 14, 0.5);
+  --muted: #8a8175;
+  --rule: rgba(21, 18, 14, 0.16);
+  --rule-soft: rgba(21, 18, 14, 0.09);
+  --accent: #c4552a;
+  --teal: #1e4b45;
+
+  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ar: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+
+  --frame: 14px;
+  --rail: 64px;
+  --top: 64px;
+  --bottom: 46px;
+}
+
+:root[data-theme='dark'] {
+  --paper: #14110e;
+  --paper-2: #1c1813;
+  --ink: #f4efe6;
+  --ink-72: rgba(244, 239, 230, 0.74);
+  --ink-50: rgba(244, 239, 230, 0.52);
+  --muted: #9c9285;
+  --rule: rgba(244, 239, 230, 0.17);
+  --rule-soft: rgba(244, 239, 230, 0.09);
+  --accent: #dd7440;
+  --teal: #74aa9e;
+}
+
+@media (max-width: 1023px) {
+  :root { --top: 58px; --bottom: 0px; --frame: 0px; --rail: 0px; }
+}
+
+/* ---------- 2. base ---------- */
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+html[dir='rtl'] body { font-family: var(--ar); }
+
+::selection { background: var(--accent); color: var(--paper); }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+/* ---------- 3. layout constants (page frame + sections) ---------- */
+.main {
+  padding-top: calc(var(--frame) + var(--top));
+  padding-bottom: calc(var(--frame) + var(--bottom));
+}
+
+.section {
+  min-height: calc(100svh - var(--top) - var(--bottom) - var(--frame) * 2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-inline-start: calc(var(--rail) + 48px);
+  padding-inline-end: clamp(20px, 3vw, 44px);
+  padding-block: 26px;
+  position: relative;
+}
+
+@media (max-width: 1023px) {
+  .section { padding-inline: 20px; padding-block: 40px; }
+}
+
+/* ---------- 4. text reveal mask (GSAP slides the inner span) ---------- */
+.mask { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.mask > span { display: block; will-change: transform; }
+
+/* ---------- 5. paper texture, page frame, edges ---------- */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+:root[data-theme='dark'] .grain { opacity: 0.35; }
+
+.frame { position: fixed; inset: var(--frame); border: 1px solid var(--rule); pointer-events: none; z-index: 46; }
+.edge { position: fixed; inset-inline: 0; height: var(--frame); background: var(--paper); z-index: 48; pointer-events: none; }
+
+/* ---------- 6. custom cursor ---------- */
+.cursor__dot,
+.cursor__ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+.cursor__dot { width: 6px; height: 6px; background: var(--accent); }
+.cursor__ring {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--ink-50);
+  transition: width 0.18s cubic-bezier(0.22, 0.61, 0.24, 1), height 0.18s cubic-bezier(0.22, 0.61, 0.24, 1), border-color 0.2s;
+}
+.cursor__ring[data-hot='true'] { width: 40px; height: 40px; border-color: var(--accent); }
+html[data-cursor='on'], html[data-cursor='on'] a, html[data-cursor='on'] button { cursor: none; }
+
+/* ---------- 7. project cover cards (used when there is no screenshot) ---------- */
+.plate-card { background: var(--teal); color: var(--paper); }
+.plate-card[data-tone='clay'] { background: var(--accent); }
+
+/* ---------- 8. modal scrim + close cross ---------- */
+.modal__scrim { background: rgba(21, 18, 14, 0.46); }
+.modal__x { position: relative; width: 15px; height: 15px; }
+.modal__x::before,
+.modal__x::after { content: ''; position: absolute; inset-inline: 0; top: 50%; height: 1px; background: currentColor; }
+.modal__x::before { transform: rotate(45deg); }
+.modal__x::after { transform: rotate(-45deg); }
+
+/* ---------- 9. the thin underline under text links ---------- */
+.link-underline { position: relative; }
+.link-underline::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 4px;
+  height: 1px;
+  background: var(--ink);
+  transition: background-color 0.45s cubic-bezier(0.22, 0.61, 0.24, 1);
+}
+.link-underline:hover::after { background: var(--accent); }
+
+/* ---------- 10. reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
